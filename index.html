@@ -1,0 +1,425 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1682122 智能检测中心</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+    background: #020812;
+    font-family: "Microsoft YaHei", sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #fff;
+}
+
+#matrix {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(
+        circle at center,
+        rgba(0, 80, 160, 0.18),
+        rgba(0, 0, 0, 0.75)
+    );
+    z-index: 1;
+    pointer-events: none;
+}
+
+main {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+}
+
+.panel {
+    width: 640px;
+    padding: 20px 28px;
+    border: 1px solid rgba(0, 174, 255, 0.8);
+    border-radius: 14px;
+    background: rgba(3, 18, 38, 0.88);
+    box-shadow:
+        0 0 25px rgba(0, 145, 255, 0.3),
+        inset 0 0 25px rgba(0, 120, 255, 0.08);
+    transform: scale(0.667);
+    transform-origin: center center;
+}
+
+.header {
+    text-align: center;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(0, 174, 255, 0.25);
+}
+
+.logo {
+    font-size: 30px;
+    color: #00c8ff;
+    text-shadow: 0 0 15px #00aaff;
+    margin-bottom: 6px;
+}
+
+.header h1 {
+    font-size: 27px;
+    letter-spacing: 3px;
+    color: #e8f8ff;
+    text-shadow: 0 0 12px #008cff;
+}
+
+.header p {
+    margin-top: 7px;
+    font-size: 12px;
+    color: #65bfff;
+    letter-spacing: 3px;
+}
+
+.content {
+    padding-top: 20px;
+    text-align: center;
+}
+
+.content h2 {
+    font-size: 22px;
+    color: #00c8ff;
+    margin-bottom: 18px;
+    letter-spacing: 4px;
+}
+
+.input-box {
+    width: 100%;
+    height: 48px;
+    background: rgba(0, 10, 25, 0.9);
+    border: 1px solid #087dbb;
+    border-radius: 6px;
+    color: #fff;
+    padding: 0 15px;
+    font-size: 15px;
+    outline: none;
+    box-shadow: inset 0 0 10px rgba(0, 130, 255, 0.12);
+}
+
+.input-box:focus {
+    border-color: #00c8ff;
+    box-shadow: 0 0 12px rgba(0, 180, 255, 0.3);
+}
+
+.input-box::placeholder {
+    color: #668ba8;
+}
+
+.start-btn {
+    width: 100%;
+    height: 48px;
+    margin-top: 15px;
+    border: 1px solid #00c8ff;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #0065ad, #009de0);
+    color: white;
+    font-size: 17px;
+    font-weight: bold;
+    letter-spacing: 4px;
+    cursor: pointer;
+    transition: 0.25s;
+}
+
+.start-btn:hover {
+    background: linear-gradient(90deg, #008bdc, #00c8ff);
+    box-shadow: 0 0 18px rgba(0, 190, 255, 0.5);
+}
+
+.start-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.status {
+    margin-top: 22px;
+    color: #8ddaff;
+    font-size: 15px;
+    min-height: 24px;
+}
+
+.countdown {
+    margin-top: 12px;
+    font-size: 34px;
+    font-weight: bold;
+    color: #00d5ff;
+    text-shadow: 0 0 15px #009dff;
+}
+
+.progress-bg {
+    width: 100%;
+    height: 8px;
+    margin-top: 15px;
+    background: rgba(0, 0, 0, 0.6);
+    border: 1px solid rgba(0, 150, 255, 0.3);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.progress {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #007bff, #00eaff);
+    box-shadow: 0 0 12px #00bfff;
+    transition: width 0.3s linear;
+}
+
+.loading {
+    display: none;
+    width: 18px;
+    height: 18px;
+    margin: 0 auto 8px;
+    border: 2px solid rgba(0, 200, 255, 0.2);
+    border-top-color: #00d5ff;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (max-width: 600px) {
+    .panel {
+        width: 640px;
+        transform: scale(0.48);
+    }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="matrix"></canvas>
+
+<main>
+    <div class="panel">
+
+        <div class="header">
+            <div class="logo">♜</div>
+            <h1>1682122 智能检测中心</h1>
+            <p>INTELLIGENT DETECTION SYSTEM</p>
+        </div>
+
+        <div class="content">
+            <h2>智能检测系统</h2>
+
+            <input
+                type="text"
+                class="input-box"
+                id="keyword"
+                placeholder="请输入关键词"
+                autocomplete="off"
+            >
+
+            <button class="start-btn" id="startBtn"
+                onclick="startDetection()">
+                开始检测
+            </button>
+
+            <div class="status" id="status">
+                等待检测任务...
+            </div>
+
+            <div class="loading" id="loading"></div>
+
+            <div class="countdown" id="countdown">5</div>
+
+            <div class="progress-bg">
+                <div class="progress" id="progress"></div>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+<script>
+
+/* =========================
+   01 数字代码雨
+========================= */
+
+const canvas = document.getElementById("matrix");
+const ctx = canvas.getContext("2d");
+
+let width;
+let height;
+let columns;
+let drops;
+
+const fontSize = 16;
+const chars = "01";
+
+function resizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    width = window.innerWidth;
+    height = window.innerHeight;
+
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+
+    canvas.style.width = width + "px";
+    canvas.style.height = height + "px";
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    columns = Math.floor(width / fontSize);
+    drops = [];
+
+    for (let i = 0; i < columns; i++) {
+        drops[i] = Math.random() * -100;
+    }
+}
+
+function drawMatrix() {
+    ctx.fillStyle = "rgba(0, 5, 12, 0.08)";
+    ctx.fillRect(0, 0, width, height);
+
+    ctx.font = fontSize + "px Consolas, monospace";
+
+    for (let i = 0; i < drops.length; i++) {
+        const text = chars[Math.floor(Math.random() * chars.length)];
+
+        ctx.fillStyle = Math.random() > 0.96
+            ? "#ffffff"
+            : "#00ff66";
+
+        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+        if (drops[i] * fontSize > height && Math.random() > 0.975) {
+            drops[i] = 0;
+        }
+
+        drops[i] += 0.55;
+    }
+}
+
+window.addEventListener("resize", resizeCanvas);
+
+resizeCanvas();
+setInterval(drawMatrix, 45);
+
+
+/* =========================
+   域名自动跳转规则
+========================= */
+
+const redirectRules = {
+    "yaxin111.com": "https://yaxin272.com",
+    "abg11.net": "https://abg3337.net",
+    "hga050.com": "https://hga0373.com",
+    "2132027.com": "https://www.337168.com"
+};
+
+
+/* =========================
+   5秒倒计时检测
+========================= */
+
+let timer = null;
+
+function startDetection() {
+
+    const keyword = document
+        .getElementById("keyword")
+        .value
+        .trim()
+        .toLowerCase();
+
+    const status = document.getElementById("status");
+    const countdown = document.getElementById("countdown");
+    const progress = document.getElementById("progress");
+    const loading = document.getElementById("loading");
+    const button = document.getElementById("startBtn");
+
+    if (!keyword) {
+        status.textContent = "请先输入关键词！";
+        return;
+    }
+
+    // 只允许匹配预设的域名
+    const targetUrl = redirectRules[keyword];
+
+    if (!targetUrl) {
+        status.textContent = "未找到匹配的检测规则！";
+        countdown.textContent = "!";
+        progress.style.width = "0%";
+        return;
+    }
+
+    if (timer) {
+        clearInterval(timer);
+        timer = null;
+    }
+
+    let seconds = 5;
+
+    button.disabled = true;
+    loading.style.display = "block";
+
+    status.textContent = "正在检测，请稍候...";
+    countdown.textContent = seconds;
+    progress.style.width = "0%";
+
+    timer = setInterval(function() {
+
+        seconds--;
+
+        countdown.textContent = Math.max(seconds, 0);
+        progress.style.width = ((5 - seconds) * 20) + "%";
+
+        if (seconds <= 0) {
+
+            clearInterval(timer);
+            timer = null;
+
+            loading.style.display = "none";
+
+            status.textContent = "检测完成，正在跳转...";
+            countdown.textContent = "✓";
+            progress.style.width = "100%";
+
+            // 自动跳转到对应网站
+            window.location.href = targetUrl;
+        }
+
+    }, 1000);
+}
+
+// 回车也可以开始检测
+document.getElementById("keyword").addEventListener("keydown", function(event) {
+    if (event.key === "Enter") {
+        startDetection();
+    }
+});
+
+</script>
+
+</body>
+</html>
